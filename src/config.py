@@ -52,11 +52,9 @@ ARCHITECTURES = ["ResNet50", "MobileNetV2"]
 DROPOUT_RATE = 0.5
 N_REPETITIONS = 10
 
-# Fase 1: Feature Extraction (Backbone Freeze)
 EPOCHS_PHASE_1 = 10
 LR_PHASE_1 = 1e-3
 
-# Fase 2: Fine-Tuning (Unfreeze 30 lapisan terakhir)
 UNFREEZE_LAYERS = 30
 EPOCHS_PHASE_2 = 20
 LR_PHASE_2 = 1e-5
@@ -66,7 +64,6 @@ MIN_LR = 1e-7
 
 
 def ensure_directories():
-    """Memastikan seluruh direktori kerja lokal dan Google Drive tersedia."""
     dirs = [
         RAW_DATA_DIR,
         SPLITS_DIR,

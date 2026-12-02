@@ -13,7 +13,6 @@ from src import config
 
 
 def _collect_all_images():
-    """Mengumpulkan seluruh path citra NORMAL dan PNEUMONIA (folder opacity) dari folder raw."""
     valid_ext = (".png", ".jpg", ".jpeg")
     normal_files, pneumonia_files = [], []
 
@@ -34,7 +33,6 @@ def _collect_all_images():
 
 
 def _setup_kaggle_credentials(kaggle_username=None, kaggle_key=None):
-    """Menyiapkan autentikasi Kaggle dari parameter, environment variable, atau file kaggle.json."""
     if kaggle_username and kaggle_key:
         os.environ["KAGGLE_USERNAME"] = kaggle_username.strip()
         os.environ["KAGGLE_KEY"] = kaggle_key.strip()
@@ -48,7 +46,6 @@ def _setup_kaggle_credentials(kaggle_username=None, kaggle_key=None):
         os.chmod(default_kaggle_json, 0o600)
         return
 
-    # Cek apakah kaggle.json disimpan di folder proyek Google Drive
     drive_kaggle_json = os.path.join(config.DRIVE_PROJECT_DIR, "kaggle.json")
     if os.path.exists(drive_kaggle_json):
         os.makedirs(os.path.dirname(default_kaggle_json), exist_ok=True)
@@ -64,10 +61,8 @@ def _setup_kaggle_credentials(kaggle_username=None, kaggle_key=None):
 
 
 def download_kaggle_dataset(kaggle_username=None, kaggle_key=None):
-    """Mengunduh dan mengekstrak dataset Kaggle ke direktori lokal Colab."""
     config.ensure_directories()
 
-    # Cek apakah citra untuk kedua kelas sudah tersedia di disk lokal VM Colab
     normal_files, pneumonia_files = _collect_all_images()
     if (
         len(normal_files) >= config.SAMPLES_PER_CLASS
@@ -95,7 +90,6 @@ def download_kaggle_dataset(kaggle_username=None, kaggle_key=None):
         check=True,
     )
 
-    # Deteksi otomatis file .zip yang baru diunduh di LOCAL_WORK_DIR
     zip_candidates = sorted(
         glob.glob(os.path.join(config.LOCAL_WORK_DIR, "*.zip")),
         key=os.path.getmtime,
@@ -116,11 +110,7 @@ def download_kaggle_dataset(kaggle_username=None, kaggle_key=None):
 
 
 def prepare_balanced_splits(force_regenerate=False):
-    """
-    Melakukan Random Under Sampling sesuai config.SAMPLES_PER_CLASS
-    dan Stratified Split (70% Train, 15% Val, 15% Test) dengan SEED = 42,
-    lalu menyimpannya ke folder data/splits/.
-    """
+    
     config.ensure_directories()
 
     total_samples = config.SAMPLES_PER_CLASS * 2
@@ -148,7 +138,6 @@ def prepare_balanced_splits(force_regenerate=False):
             f"Pastikan download_kaggle_dataset() sudah berhasil."
         )
 
-    # Random Under Sampling terkontrol dengan SEED = 42
     rng = np.random.RandomState(config.SEED)
     sampled_normal = rng.choice(normal_files, size=config.SAMPLES_PER_CLASS, replace=False)
     sampled_pneumonia = rng.choice(pneumonia_files, size=config.SAMPLES_PER_CLASS, replace=False)
@@ -158,7 +147,6 @@ def prepare_balanced_splits(force_regenerate=False):
         "label": ["NORMAL"] * config.SAMPLES_PER_CLASS + ["PNEUMONIA"] * config.SAMPLES_PER_CLASS,
     })
 
-    # Stratified Split 70% Train, 15% Validation, 15% Test
     train_df, temp_df = train_test_split(
         balanced_df,
         test_size=(config.VAL_RATIO + config.TEST_RATIO),
@@ -184,7 +172,6 @@ def prepare_balanced_splits(force_regenerate=False):
 
 
 def create_data_generators(train_df, val_df, test_df, arch_name="ResNet50", seed=config.SEED):
-    """Membuat ImageDataGenerator untuk Train (dengan augmentasi), Val, dan Test (tanpa augmentasi)."""
     if arch_name == "ResNet50":
         preprocess_fn = resnet50.preprocess_input
     elif arch_name == "MobileNetV2":

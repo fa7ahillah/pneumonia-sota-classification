@@ -7,10 +7,7 @@ from src import config
 
 
 def build_transfer_model(arch_name):
-    """
-    Membangun model Transfer Learning (ResNet50 atau MobileNetV2)
-    dengan bobot awal ImageNet dan lapisan head kustom.
-    """
+    
     if arch_name == "ResNet50":
         base_model = ResNet50(
             weights="imagenet",
@@ -26,7 +23,6 @@ def build_transfer_model(arch_name):
     else:
         raise ValueError(f"Arsitektur '{arch_name}' tidak valid. Pilih 'ResNet50' atau 'MobileNetV2'.")
 
-    # Bekukan seluruh lapisan internal backbone untuk Fase 1
     base_model.trainable = False
 
     inputs = layers.Input(shape=config.INPUT_SHAPE)
@@ -40,17 +36,12 @@ def build_transfer_model(arch_name):
 
 
 def train_two_phase(arch_name, train_gen, val_gen, epochs_p1=None, epochs_p2=None):
-    """
-    Menjalankan protokol pelatihan dua fase:
-    - Fase 1 (Feature Extraction): Backbone freeze, lr = 1e-3
-    - Fase 2 (Fine-Tuning): Unfreeze 30 lapisan terakhir, lr = 1e-5 + ReduceLROnPlateau
-    """
+    
     ep1 = epochs_p1 if epochs_p1 is not None else config.EPOCHS_PHASE_1
     ep2 = epochs_p2 if epochs_p2 is not None else config.EPOCHS_PHASE_2
 
     model, base_model = build_transfer_model(arch_name)
 
-    # --- FASE 1: FEATURE EXTRACTION ---
     model.compile(
         optimizer=optimizers.Adam(learning_rate=config.LR_PHASE_1),
         loss="binary_crossentropy",
@@ -67,7 +58,6 @@ def train_two_phase(arch_name, train_gen, val_gen, epochs_p1=None, epochs_p2=Non
         verbose=1
     )
 
-    # --- FASE 2: FINE-TUNING (Unfreeze 30 lapisan terakhir) ---
     base_model.trainable = True
     for layer in base_model.layers[:-config.UNFREEZE_LAYERS]:
         layer.trainable = False

@@ -39,7 +39,6 @@ def evaluate_on_test_set(model, test_gen):
 
 
 def summarize_results(all_results_df):
-    """Menghitung rata-rata (mean) dan simpangan baku (std) lintas repetisi."""
     cols = [
         "Trainable_Params_Phase2",
         "Training_Time_Sec",
@@ -70,10 +69,8 @@ def _format_cm_annotations(cm_array, is_float=False):
 
 
 def plot_comparison_confusion_matrices(best_resnet, best_mobilenet, all_results_df):
-    """Membuat dan menyimpan grafik perbandingan Confusion Matrix (Best Run & Mean 10x)."""
     class_names = ["NORMAL (0)", "PNEUMONIA (1)"]
 
-    # 1. Confusion Matrix Repetisi Terbaik
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
     for ax, (info, cmap) in zip(axes, [(best_resnet, "Blues"), (best_mobilenet, "Greens")]):
         annot = _format_cm_annotations(info["cm"], is_float=False)
@@ -94,7 +91,6 @@ def plot_comparison_confusion_matrices(best_resnet, best_mobilenet, all_results_
     plt.savefig(os.path.join(config.PLOTS_DIR, "confusion_matrix_best_comparison.png"), dpi=300)
     plt.show()
 
-    # 2. Rata-rata Confusion Matrix Lintas Repetisi
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
     for ax, (arch, cmap) in zip(axes, [("ResNet50", "Blues"), ("MobileNetV2", "Greens")]):
         sub = all_results_df[all_results_df["Model"] == arch]
@@ -122,7 +118,6 @@ def plot_comparison_confusion_matrices(best_resnet, best_mobilenet, all_results_
 
 
 def plot_learning_curves(histories, arch_name, split_epoch=None):
-    """Membuat dan menyimpan grafik rata-rata kurva Loss & Accuracy."""
     ep_split = split_epoch if split_epoch is not None else config.EPOCHS_PHASE_1
     total_epochs = len(histories[0]["accuracy"])
     epochs = range(1, total_epochs + 1)
