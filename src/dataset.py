@@ -46,17 +46,17 @@ def _setup_kaggle_credentials(kaggle_username=None, kaggle_key=None):
         os.chmod(default_kaggle_json, 0o600)
         return
 
-    drive_kaggle_json = os.path.join(config.DRIVE_PROJECT_DIR, "kaggle.json")
-    if os.path.exists(drive_kaggle_json):
+    project_kaggle_json = os.path.join(config.BASE_PROJECT_DIR, "kaggle.json")
+    if os.path.exists(project_kaggle_json):
         os.makedirs(os.path.dirname(default_kaggle_json), exist_ok=True)
-        shutil.copy(drive_kaggle_json, default_kaggle_json)
+        shutil.copy(project_kaggle_json, default_kaggle_json)
         os.chmod(default_kaggle_json, 0o600)
-        print("[INFO] Kredensial dimuat dari kaggle.json di Google Drive.")
+        print("[INFO] Kredensial dimuat dari kaggle.json di direktori proyek.")
         return
 
     raise RuntimeError(
         "Kredensial Kaggle tidak ditemukan. Masukkan kaggle_username & kaggle_key, "
-        "simpan di Colab Secrets, atau letakkan file kaggle.json di folder proyek Google Drive."
+        "simpan di Colab Secrets, atau letakkan file kaggle.json di direktori utama proyek."
     )
 
 
@@ -78,25 +78,28 @@ def download_kaggle_dataset(kaggle_username=None, kaggle_key=None):
     _setup_kaggle_credentials(kaggle_username, kaggle_key)
 
     dataset_slug = getattr(config, "KAGGLE_DATASET_SLUG", "pcbreviglieri/pneumonia-xray-images")
+    download_dir = os.path.dirname(config.RAW_DATA_DIR)
+    os.makedirs(download_dir, exist_ok=True)
+
     print(f"[INFO] Mengunduh dataset '{dataset_slug}' dari Kaggle...")
 
     subprocess.run(
         [
             "kaggle", "datasets", "download",
             "-d", dataset_slug,
-            "-p", config.LOCAL_WORK_DIR,
+            "-p", download_dir,
             "--force",
         ],
         check=True,
     )
 
     zip_candidates = sorted(
-        glob.glob(os.path.join(config.LOCAL_WORK_DIR, "*.zip")),
+        glob.glob(os.path.join(download_dir, "*.zip")),
         key=os.path.getmtime,
         reverse=True,
     )
     if not zip_candidates:
-        raise FileNotFoundError(f"Arsip ZIP hasil unduhan Kaggle tidak ditemukan di {config.LOCAL_WORK_DIR}")
+        raise FileNotFoundError(f"Arsip ZIP hasil unduhan Kaggle tidak ditemukan di {download_dir}")
 
     zip_path = zip_candidates[0]
     print(f"[INFO] Mengekstrak '{os.path.basename(zip_path)}' ke {config.RAW_DATA_DIR}...")
@@ -110,7 +113,6 @@ def download_kaggle_dataset(kaggle_username=None, kaggle_key=None):
 
 
 def prepare_balanced_splits(force_regenerate=False):
-    
     config.ensure_directories()
 
     total_samples = config.SAMPLES_PER_CLASS * 2

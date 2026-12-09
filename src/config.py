@@ -1,19 +1,23 @@
 import os
 
 # ==============================================================================
-# 1. KONFIGURASI DIREKTORI (COLAB RUNTIME + GOOGLE DRIVE)
+# 1. KONFIGURASI DIREKTORI (OTOMATIS COLAB DRIVE / LOKAL WINDOWS)
 # ==============================================================================
-DRIVE_PROJECT_DIR = "/content/drive/MyDrive/DeepLearning/Pneumonia SoTA Classification"
+IS_COLAB = os.path.exists("/content/drive/MyDrive")
 
-# Direktori lokal cepat di VM Colab untuk ekstraksi ribuan file citra mentah
-LOCAL_WORK_DIR = "/content/pneumonia_workspace"
-RAW_DATA_DIR = os.path.join(LOCAL_WORK_DIR, "raw")
+if IS_COLAB:
+    BASE_PROJECT_DIR = "/content/drive/MyDrive/DeepLearning/Pneumonia SoTA Classification"
+    LOCAL_WORK_DIR = "/content/pneumonia_workspace"
+    RAW_DATA_DIR = os.path.join(LOCAL_WORK_DIR, "raw")
+else:
+    # Mengarah otomatis ke root folder proyek lokal Anda di D:\...
+    BASE_PROJECT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    RAW_DATA_DIR = os.path.join(BASE_PROJECT_DIR, "data", "raw")
 
-# Sub-direktori permanen di Google Drive
-SPLITS_DIR = os.path.join(DRIVE_PROJECT_DIR, "data", "splits")
-SAVED_MODELS_DIR = os.path.join(DRIVE_PROJECT_DIR, "saved_models")
-LOGS_DIR = os.path.join(DRIVE_PROJECT_DIR, "results", "logs")
-PLOTS_DIR = os.path.join(DRIVE_PROJECT_DIR, "results", "plots")
+SPLITS_DIR = os.path.join(BASE_PROJECT_DIR, "data", "splits")
+SAVED_MODELS_DIR = os.path.join(BASE_PROJECT_DIR, "saved_models")
+LOGS_DIR = os.path.join(BASE_PROJECT_DIR, "results", "logs")
+PLOTS_DIR = os.path.join(BASE_PROJECT_DIR, "results", "plots")
 
 # ==============================================================================
 # 2. PARAMETER DATASET & REPRODUCIBILITY
@@ -46,11 +50,11 @@ AUGMENTATION_CONFIG = {
 }
 
 # ==============================================================================
-# 4. PARAMETER MODEL & PELATIHAN DUA FASE (10x REPETISI)
+# 4. PARAMETER MODEL & PELATIHAN DUA FASE (5x REPETISI)
 # ==============================================================================
 ARCHITECTURES = ["ResNet50", "MobileNetV2"]
 DROPOUT_RATE = 0.5
-N_REPETITIONS = 10
+N_REPETITIONS = 5
 
 EPOCHS_PHASE_1 = 10
 LR_PHASE_1 = 1e-3
